@@ -1,0 +1,13 @@
+【OBE「数据集链接」栏填写内容】
+
+提交代码包内：课程提交材料/data/citywalk_poi_dataset.csv（41679行，15城×12关键词）
+
+【数据集文件路径（在本提交包内的代码 zip 中）】
+
+CityWalk_王一霖_2025200675.zip → 课程提交材料/data/citywalk_poi_dataset.csv
+
+【说明】
+- 原始测试集：41,679 行
+- 采集脚本：backend/scripts/build_test_dataset.py
+- 清洗脚本：backend/scripts/process_poi_data.py
+- 详细说明见代码 zip 内：课程提交材料/数据集链接说明.md

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Citywalk不再无脑</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <nav class="page-nav" id="pageNav" aria-label="页面索引">
+      <div class="nav-top-row">
+        <button type="button" class="nav-toggle" id="navToggle" aria-expanded="false" data-i18n="nav.toggle">索引 ▼</button>
+        <label class="lang-switch" for="langSelect">
+          <span data-i18n="lang.label">语言</span>
+          <select id="langSelect" aria-label="Language">
+            <option value="zh">中文</option>
+            <option value="en">English</option>
+            <option value="ja">日本語</option>
+            <option value="ko">한국어</option>
+          </select>
+        </label>
+      </div>
+      <ul class="nav-list hidden" id="navList">
+        <li><button type="button" data-target="formPanel" data-i18n="nav.plan">路线规划</button></li>
+        <li><button type="button" data-target="mapPanel" data-i18n="nav.map">高德地图</button></li>
+        <li><button type="button" data-target="routesPanel" data-i18n="nav.routes">路线方案</button></li>
+        <li><button type="button" data-target="routeOverviewPanel" data-i18n="nav.overview">路线概览</button></li>
+        <li><button type="button" data-target="foodPanel" data-i18n="nav.food">附近美食</button></li>
+        <li><button type="button" data-target="adjustPanel" data-i18n="nav.adjust">智能调整</button></li>
+      </ul>
+    </nav>
+
+    <div id="loadingOverlay" class="loading-overlay hidden">
+      <div class="loader-box">
+        <div class="wheel-loader"></div>
+        <p id="loaderText" class="loader-text" data-i18n="loading.default">加载中...</p>
+      </div>
+    </div>
+
+    <div id="permissionModal" class="modal hidden">
+      <div class="modal-content permission-content">
+        <div class="modal-head">
+          <h3 data-i18n="perm.title">启动权限检测</h3>
+          <button id="closePermissionModal" class="ghost-btn" data-i18n="perm.close">知道了</button>
+        </div>
+        <p id="permissionSummary" class="permission-summary"></p>
+        <ul id="permissionChecks" class="permission-checks"></ul>
+        <div class="permission-steps">
+          <h4 data-i18n="perm.stepsTitle">地图地标名称不显示？请按以下步骤配置：</h4>
+          <ol id="landmarkSteps"></ol>
+        </div>
+      </div>
+    </div>
+
+    <main class="layout">
+      <section class="panel hero">
+        <h1 data-i18n="hero.title">Citywalk不再无脑</h1>
+        <p data-i18n="hero.subtitle">国内直连高德 · 路线地图 · 统一美食推荐 · 一键跳转智能调整</p>
+      </section>
+
+      <section class="panel form-panel" id="formPanel">
+        <div class="nl-input-block">
+          <label><span data-i18n="form.nlLabel">一句话描述（可选，AI 自动填下面三项）</span>
+            <textarea
+              id="nlInput"
+              rows="2"
+              data-i18n-placeholder="form.nlPlaceholder"
+              placeholder="例如：我现在在人大，想在北京逛逛夜景"
+            ></textarea>
+          </label>
+          <button type="button" id="parseInputBtn" class="secondary-btn" data-i18n="form.parseBtn">智能解析</button>
+          <p id="parseHint" class="parse-hint"></p>
+        </div>
+        <div id="inputWarningBox" class="input-warning hidden"></div>
+        <div class="grid-form">
+          <label><span data-i18n="form.city">城市</span>
+            <input id="city" data-i18n-placeholder="form.cityPlaceholder" placeholder="例如：北京 / 哈尔滨 / 成都" />
+          </label>
+          <label><span data-i18n="form.start">起点</span>
+            <input id="start" data-i18n-placeholder="form.startPlaceholder" placeholder="地标或商圈，如：天安门、春熙路、中央大街；须与所选城市一致" />
+          </label>
+          <label><span data-i18n="form.keywords">关键词（可多选逗号分隔，系统会自动扩展同义词）</span>
+            <input id="keywords" data-i18n-placeholder="form.keywordsPlaceholder" placeholder="夜景,文艺,咖啡,公园,历史古迹" />
+          </label>
+        </div>
+        <button id="generateBtn" data-i18n="form.generate">生成 CityWalk 路线</button>
+        <p id="status"></p>
+      </section>
+
+      <section class="panel" id="mapPanel">
+        <div class="section-head">
+          <h2 data-i18n="map.title">高德路线地图</h2>
+        </div>
+        <div id="amapContainer" class="map-wrap"></div>
+        <p id="mapHint" class="map-tip" data-i18n="map.hintDefault">生成路线后显示地图。若无底图/无地标名，请查看启动时的权限检测提示。</p>
+      </section>
+
+      <section class="panel" id="routesPanel">
+        <h2 data-i18n="routes.title">路线方案</h2>
+        <div id="routes"></div>
+      </section>
+
+      <section class="panel hidden" id="routeOverviewPanel">
+        <div class="section-head">
+          <h2 data-i18n="overview.title">路线概览</h2>
+          <p class="section-desc" data-i18n="overview.desc">帮你快速比较三条方案，看看当前路线主要逛什么</p>
+        </div>
+        <div id="overviewEmpty" class="analytics-empty" data-i18n="overview.empty">生成路线后，这里会用图表告诉你：哪条更轻松、当前路线以什么为主。</div>
+        <div id="overviewContent" class="overview-layout hidden">
+          <div class="analytics-card">
+            <h3 data-i18n="overview.compareTitle">三条方案怎么选？</h3>
+            <div id="planCompareCards" class="plan-compare-grid"></div>
+          </div>
+          <div class="analytics-card">
+            <h3 data-i18n="overview.vibeTitle">当前路线都在逛什么</h3>
+            <div class="vibe-chart-wrap">
+              <canvas id="routeVibeChart" class="analytics-chart"></canvas>
+            </div>
+          </div>
+          <div class="analytics-card">
+            <h3 data-i18n="overview.highlightsTitle">值得优先停留</h3>
+            <ul id="routeHighlights" class="highlight-list"></ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="foodPanel">
+        <div class="inline-food expanded" id="unifiedFoodWrap">
+          <button type="button" class="inline-food-toggle" id="unifiedFoodToggle" aria-expanded="true">
+            <span class="inline-food-label" id="unifiedFoodLabel" data-i18n="food.label">附近美食推荐</span>
+            <span class="toggle-icon">▼</span>
+          </button>
+          <div class="inline-food-body">
+            <div class="inline-food-loader hidden" id="unifiedFoodLoader">
+              <div class="wheel-loader small"></div>
+              <span data-i18n="food.loading">正在检索周边美食...</span>
+            </div>
+            <p class="food-summary hidden" id="unifiedFoodSummary"></p>
+            <div class="food-list hidden" id="unifiedFoodList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" id="adjustPanel">
+        <h2 data-i18n="adjust.title">智能调整</h2>
+        <div class="qa-row">
+          <input id="question" data-i18n-placeholder="adjust.placeholder" placeholder="例如：帮我把路线改成更偏文艺并减少绕路" />
+          <button id="askBtn" data-i18n="adjust.btn">调整</button>
+        </div>
+        <div id="answer" class="answer-box"></div>
+        <div id="tunedRouteWrap"></div>
+      </section>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="./i18n.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>
