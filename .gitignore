@@ -20,8 +20,14 @@ secrets.json
 # 本地运行时缓存（可重新生成）
 backend/cache/
 
-# 课程内部备用材料（非公开）
-课程提交材料/_内部备用/
+# 课程 / 作业提交材料（不上传 GitHub）
+课程提交材料/
+OBE最终提交_*/
+要求.pdf
+QA问答准备.md
+答辩讲稿_2分钟.txt
+README.pdf
+提交材料清单.md
 
 # IDE / 编辑器
 .cursor/

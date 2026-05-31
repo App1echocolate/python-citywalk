@@ -30,20 +30,17 @@ python backend/app.py
 ```text
 ├── Start_CityWalk.command
 ├── backend/          Flask 后端 + services/
-├── frontend/         HTML / JS 前端
-└── 课程提交材料/      Report、Poster、数据集、答辩材料
+└── frontend/         HTML / JS 前端
 ```
 
-## 数据处理
+## 数据处理脚本（可选）
 
 ```bash
 python backend/scripts/build_test_dataset.py
 python backend/scripts/process_poi_data.py
 ```
 
-测试数据集：`课程提交材料/data/citywalk_poi_dataset.csv`（41,679 行）
+## 安全说明
 
-## 提交说明
-
-- **不要**打包 `backend/.env`、`.venv`、`__pycache__`
-- 完整 Report 与 OBE 提交清单见 `课程提交材料/Report.md`、根目录 `提交材料清单.md`
+- **切勿**提交 `backend/.env`（含 API Key）
+- 克隆后请自行配置 `backend/.env.example` → `backend/.env`
